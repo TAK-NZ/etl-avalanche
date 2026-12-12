@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.0]
+### Added
+- Add the forecast to the icon point of each region as a structured `<avalanche version="1">` detail element, submitted as `properties.extensions.avalanche`. It holds the region and the times (issued, expires, whether it has expired, how many hours it is valid for), the confidence and its reasons, the forecasters' summary, the three elevation bands with their rating, limits in metres and description, each avalanche problem (priority, type, trend, likelihood, size, time of day, the aspects it affects at High Alpine and Alpine, and the forecasters' text) and the sections of the conditions (recent activity, snowpack, mountain weather, sliding danger). Until now the task read all of it from the API and sent only the highest rating and the summary. It is meant for the Avalanche tab of the CloudTAK plugin [cloudtak-plugin-avalanche](https://github.com/TAK-NZ/cloudtak-plugin-avalanche), and the remarks stay as they are for ATAK and iTAK. ATAK ignores a detail element it does not know. The element is 1 to 6 KB per region
+- The element is on the icon point (`avalanche-<id>-center`) only, which is the feature that can be selected. The invisible polygon marker (`avalanche-<id>`) is unchanged
+- All text in the element is plain text. The forecasters write HTML in some regions and plain text in others, and the markup is taken out (with `cheerio`, which the task already depends on), with a line break at each paragraph and break. Each text is limited to 4000 characters. The forecasters' names are not sent
+- The elevation limits follow the website: the API gives the lowest band the limit it lies below as its `altitudeFrom`, so the element states `min` and `max` of each band (Sub Alpine, below 1500 m, has `max="1500"`). The bands are named High Alpine, Alpine and Sub Alpine, as the website names them
+- The element needs a CloudTAK that carries it: the TAK-NZ fork with `avalanche` in `EXTENSION_ELEMENTS`. A fork build that does not list it drops the element, and the markers are as they were
+- `AVALANCHE_ELEMENT_VERSION` is raised when an attribute changes meaning or goes away, and the plugin then says it cannot read the element instead of showing something wrong. Adding an attribute needs no new version
+### Tests
+- Add tests for the element (`test/element.test.ts`), using forecasts captured from the live API on 2026-12-12: a region at High with two problems, and a region whose forecasting centre has closed (`test/fixtures`)
 ## [1.3.5]
 ### Fixed
 - Submit features with the `default` Output schema, so CloudTAK styles them with the layer's Field Mappings instead of the legacy Styles. Without a `schema`, `@tak-ps/etl` posts to the legacy `/layer/<id>/cot` endpoint, which only applies the layer's Styles and ignores its Mappings. The task publishes a single unnamed Output schema, which `@tak-ps/etl` exposes as `default`. The existing Demo Mapping's query lacked the `properties.metadata.` prefix and never matched; it is corrected

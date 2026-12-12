@@ -1,0 +1,126 @@
+{
+  "id": 29869,
+  "lastEdited": "2026-12-11 18:27:12",
+  "created": "2026-12-11 18:16:36",
+  "validPeriod": "48hrs",
+  "regionId": 7,
+  "altitudeDanger": [
+    {
+      "rating": 4,
+      "description": "Very dangerous avalanche conditions. Travel in avalanche terrain not recommended.",
+      "altitudeFrom": 2000
+    },
+    {
+      "rating": 3,
+      "description": "Dangerous avalanche conditions. Careful snowpack evaluation, cautious route-finding and conservative decision-making essential.",
+      "altitudeTo": 2000,
+      "altitudeFrom": 1500
+    },
+    {
+      "rating": -2,
+      "description": "Insufficient snow.",
+      "altitudeFrom": 1500
+    }
+  ],
+  "avalancheDangers": [
+    {
+      "priority": "Primary",
+      "priority_level": 1,
+      "description": "<p>200cm of new snow has fallen in the last 48hrs to 2000m with gale winds. Expect a number of storm shears. Not a time for backcountry travel until its had time to settle.</p>",
+      "time": {
+        "start": "10:00:00",
+        "end": "16:00:00",
+        "isAllDay": true
+      },
+      "trend": "Increasing",
+      "character": {
+        "title": "Storm Slab",
+        "iconUrl": "/assets/3421a2fe7e/stormslab.jpg"
+      },
+      "likelihood": 4,
+      "size": 2,
+      "aspects": {
+        "a": {
+          "s": 0,
+          "se": 0,
+          "e": 0,
+          "ne": 0,
+          "n": 0
+        },
+        "ha": {
+          "sw": 0,
+          "w": 0,
+          "nw": 0,
+          "n": 0,
+          "s": 0,
+          "se": 0,
+          "e": 0,
+          "ne": 0
+        }
+      }
+    },
+    {
+      "priority": "Secondary",
+      "priority_level": 2,
+      "description": "<p>As the sun comes out tomorrow, expect the loose wet hazard to increase on sunny/solar aspects.</p>",
+      "time": {
+        "start": "11:00:00",
+        "end": "16:00:00",
+        "isAllDay": false
+      },
+      "trend": "Increasing",
+      "character": {
+        "title": "Loose Wet",
+        "iconUrl": "/assets/265355727f/loosewet.jpg"
+      },
+      "likelihood": 3,
+      "size": 2,
+      "aspects": {
+        "ha": {
+          "ne": 0,
+          "n": 0,
+          "nw": 0,
+          "w": 0
+        },
+        "a": {
+          "ne": 0,
+          "n": 0,
+          "nw": 0,
+          "w": 0
+        }
+      }
+    }
+  ],
+  "importantInformation": "<p>Heavy snow for the last 2 days on the divide has increased the storm slab hazard, tapering to the east.&nbsp; Not a time for backcountry travel with a High avalanche hazard.</p>\n<p></p>",
+  "confidenceLevel": "Low",
+  "confidenceReasons": [
+    "We are uncertain due to a limited number of field observations.",
+    "We are uncertain about forecast snowfall amounts.",
+    "We are uncertain due to variable freezing levels."
+  ],
+  "additionalInformation": [
+    {
+      "title": "Recent Avalanche Activity",
+      "content": "<p>Limits observations in the last week due storm conditions</p>\n<p>Please report any observations you see to the public observations section of the website.</p>",
+      "icon": "/resources/themes/default/images/additional-info-recent.jpg",
+      "forecastImages": []
+    },
+    {
+      "title": "Current Snowpack Conditions",
+      "content": "<p>200+mm of of rain has fallen at Mt Cook village in the last 48hrs. The freezing level has been around 2000m for most of today but is starting to rise now. Over the last week 500+mm of rain has fallen. The snowpack has seen a lot of rain with the freezing level over 2500m for the earlier part of the week. Higher elevations will have seen snow but also lots of wind. East of the Divide the snowpack is rapidly melting, with coverage retreating to larger, deeper snowfields or glaciers at upper elevations or on shady aspects. Below 2000m, limited snow exists.</p>",
+      "icon": "/resources/themes/default/images/additional-info-snowpack.jpg",
+      "forecastImages": []
+    },
+    {
+      "title": "Mountain Weather",
+      "content": "<p><span>A few morning showers, clearing and becoming mainly fine in the afternoon. Winds Westerly gale 70 km/h, easing to southwesterly 35 km/h in the afternoon. Freezing level 1700 metres, lowering to 1300 metres before dawn.</span></p>\n",
+      "icon": "/resources/themes/default/images/additional-info-weather.jpg"
+    },
+    {
+      "title": "Sliding Danger",
+      "content": "<p><span>An </span><span>ice </span><span>axe </span><span>and </span><span>crampons </span><span>are </span><span>recommended </span><span>for </span><span>safe </span><span>travel </span><span>on </span><span>snow in spring conditions.</span></p>",
+      "icon": "/resources/themes/default/images/additional-info-sliding.jpg"
+    }
+  ],
+  "metserviceForecastLink": "http://bit.ly/2rIBGqt"
+}
