@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - A forecast is valid for the number of hours its `validPeriod` says. The task knew `48hrs` and treated everything else as 24 hours, so a `72hrs` forecast (the API has them) expired a day and a half early, in `expires`, in the "Valid until" the Avalanche tab shows and in the `stale` time of its markers. A forecast with no period, or one that is not a number of hours, is still valid for 24 hours
 ### Dependencies
+- Update dependencies: `@tak-ps/node-cot` 14.65.0 and `eslint` 10.17.0, and raise the ranges in `package.json` to match. `typescript` stays on 6.0.3, as `typescript-eslint` still requires below 6.1.0 (7.0.2 is available)
 - Replace `cheerio` with `htmlparser2`. `cheerio` was a dependency that nothing imported, and its selector libraries (`css-what`, reached through `cheerio-select` and `css-select`) have three advisories that `npm audit` reports as 4 moderate findings and that have no fix `cheerio` can take. The task needs only the text of a piece of HTML, so a parser is enough. `npm audit` and `npm audit --production` report 0 vulnerabilities
 ### Tests
 - Add tests for the element (`test/element.test.ts`), using forecasts captured from the live API on 2026-12-12: a region at High with two problems, and a region whose forecasting centre has closed (`test/fixtures`)
