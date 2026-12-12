@@ -1,7 +1,7 @@
 import { Type, TSchema } from '@sinclair/typebox';
 import { fetch } from '@tak-ps/etl';
 import ETL, { Event, SchemaType, handler as internal, local, InvocationType, DataFlowType } from '@tak-ps/etl';
-import { load } from 'cheerio';
+import { Parser } from 'htmlparser2';
 
 // Avalanche danger level icon mapping
 const AVALANCHE_ICONS: Record<number, string> = {
@@ -190,12 +190,28 @@ export interface AvalancheElement {
 }
 // The text of the HTML the forecasters write in, with a line break where a paragraph or a break was. Markup never reaches
 // the CoT: a region writes plain text and another writes HTML, and the Avalanche tab must not render either as markup
+const BLOCK_TAGS = new Set(['p', 'li', 'ul', 'ol', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'tr']);
 export function plainText(html: string | null | undefined): string {
     if (!html) return '';
-    const $ = load(`<div id="text">${html}</div>`, null, false);
-    $('br').replaceWith('\n');
-    $('p, li, div, h1, h2, h3, h4, h5, h6').each((_, el) => { $(el).append('\n'); });
-    const text = $('#text').text()
+    let out = '';
+    // The content of a script or a style is code and not text
+    let code = 0;
+    const parser = new Parser({
+        onopentag(name) {
+            if (name === 'script' || name === 'style') code++;
+            else if (name === 'br') out += '\n';
+        },
+        ontext(text) {
+            if (!code) out += text;
+        },
+        onclosetag(name) {
+            if (name === 'script' || name === 'style') code--;
+            else if (BLOCK_TAGS.has(name)) out += '\n';
+        }
+    }, { decodeEntities: true });
+    parser.write(html);
+    parser.end();
+    const text = out
         .replace(/\u00a0/g, ' ')
         .replace(/[ \t]+/g, ' ')
         .replace(/ ?\n ?/g, '\n')

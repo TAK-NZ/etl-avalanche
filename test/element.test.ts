@@ -52,6 +52,12 @@ test('plainText does not let script or markup through', () => {
     assert.ok(out.startsWith('Hello'));
 });
 
+test('plainText puts each list item on its own line, and leaves out the content of a style or a script', () => {
+    assert.equal(plainText('<ul><li>Wind slab</li><li>Storm slab</li></ul>'), 'Wind slab\nStorm slab');
+    assert.equal(plainText('<style>p { color: red }</style><p>Text</p>'), 'Text');
+    assert.equal(plainText('<p>One</p><script>var x = "<p>";</script><p>Two</p>'), 'One\nTwo');
+});
+
 test('plainText shortens a very long text', () => {
     const out = plainText(`<p>${'word '.repeat(5000)}</p>`);
     assert.ok(out.length <= 4000, `${out.length} characters`);
