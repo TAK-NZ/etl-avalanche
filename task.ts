@@ -288,6 +288,13 @@ export function buildAvalancheElement(opts: {
     if (info.length) element.info = info.map(i => ({ _attributes: { title: i.title }, _text: i.text }));
     return element;
 }
+// How long a forecast is valid for, from the `validPeriod` the API gives (`24hrs`, `48hrs` or `72hrs`). A forecast with none, or
+// one that is not a number of hours, is valid for 24 hours, as it has always been treated
+export function validHoursOf(validPeriod: string | null | undefined): number {
+    const match = /^\s*(\d{1,3})\s*hrs?\s*$/i.exec(validPeriod ?? '');
+    const hours = match ? Number(match[1]) : 0;
+    return hours > 0 ? hours : 24;
+}
 interface RegionInfo {
     id: number;
     title: string;
@@ -574,7 +581,7 @@ export default class Task extends ETL {
             // (validity end) is anchored on `created`, matching the source
             // website's own "Valid until" display.
             const created = parseNZNaiveDateTime(forecast.created);
-            const validHours = forecast.validPeriod === '48hrs' ? 48 : 24;
+            const validHours = validHoursOf(forecast.validPeriod);
             const expires = new Date(created.getTime() + validHours * 60 * 60 * 1000);
 
             // Use important information if available, otherwise fall back to rating description

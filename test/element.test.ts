@@ -8,7 +8,7 @@ process.env.ETL_API = process.env.ETL_API || 'http://localhost:5001';
 process.env.ETL_LAYER = process.env.ETL_LAYER || '1';
 process.env.ETL_TOKEN = process.env.ETL_TOKEN || 'etl.test-token';
 
-const { AVALANCHE_ELEMENT_VERSION, buildAvalancheElement, buildRegionFeatures, elevationBands, plainText } = await import('../task.js');
+const { AVALANCHE_ELEMENT_VERSION, buildAvalancheElement, buildRegionFeatures, elevationBands, plainText, validHoursOf } = await import('../task.js');
 
 // Forecasts captured from https://www.avalanche.net.nz/api/forecast on 2026-12-12: a region at High with two problems,
 // and a region whose forecasting centre has closed for the season
@@ -192,4 +192,17 @@ test('a region without a polygon has the element on its only point', () => {
     });
     assert.equal(features.length, 1);
     assert.ok(features[0].properties.extensions);
+});
+
+test('a forecast is valid for the number of hours its period says', () => {
+    assert.equal(validHoursOf('24hrs'), 24);
+    assert.equal(validHoursOf('48hrs'), 48);
+    assert.equal(validHoursOf('72hrs'), 72, 'a 72 hour forecast was treated as 24 hours');
+    assert.equal(validHoursOf(' 48 hrs '), 48);
+});
+
+test('a forecast with no period, or one that is not hours, is valid for 24 hours', () => {
+    for (const value of [null, undefined, '', 'weekly', '0hrs', '-48hrs', '48days']) {
+        assert.equal(validHoursOf(value), 24, String(value));
+    }
 });

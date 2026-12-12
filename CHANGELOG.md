@@ -10,6 +10,8 @@ All notable changes to this project will be documented in this file.
 - The elevation limits follow the website: the API gives the lowest band the limit it lies below as its `altitudeFrom`, so the element states `min` and `max` of each band (Sub Alpine, below 1500 m, has `max="1500"`). The bands are named High Alpine, Alpine and Sub Alpine, as the website names them
 - The element needs a CloudTAK that carries it: the TAK-NZ fork with `avalanche` in `EXTENSION_ELEMENTS`. A fork build that does not list it drops the element, and the markers are as they were
 - `AVALANCHE_ELEMENT_VERSION` is raised when an attribute changes meaning or goes away, and the plugin then says it cannot read the element instead of showing something wrong. Adding an attribute needs no new version
+### Fixed
+- A forecast is valid for the number of hours its `validPeriod` says. The task knew `48hrs` and treated everything else as 24 hours, so a `72hrs` forecast (the API has them) expired a day and a half early, in `expires`, in the "Valid until" the Avalanche tab shows and in the `stale` time of its markers. A forecast with no period, or one that is not a number of hours, is still valid for 24 hours
 ### Tests
 - Add tests for the element (`test/element.test.ts`), using forecasts captured from the live API on 2026-12-12: a region at High with two problems, and a region whose forecasting centre has closed (`test/fixtures`)
 ## [1.3.5]
