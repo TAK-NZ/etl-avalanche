@@ -1,6 +1,7 @@
 import { Type, TSchema } from '@sinclair/typebox';
 import { fetch } from '@tak-ps/etl';
 import ETL, { Event, SchemaType, handler as internal, local, InvocationType, DataFlowType } from '@tak-ps/etl';
+import { Parser } from 'htmlparser2';
 
 // Avalanche danger level icon mapping
 const AVALANCHE_ICONS: Record<number, string> = {
@@ -137,6 +138,179 @@ function extendPastExpiry(trueExpires: Date, now: Date): Date {
     return candidate;
 }
 
+// The forecast as https://www.avalanche.net.nz/api/forecast returns it. Only what the task reads is typed
+export interface RawBand {
+    rating: number;
+    description?: string;
+    altitudeFrom?: number;
+    altitudeTo?: number;
+}
+export interface RawProblem {
+    priority?: string;
+    priority_level?: number;
+    description?: string;
+    time?: { start?: string; end?: string; isAllDay?: boolean };
+    trend?: string;
+    character?: { title?: string };
+    likelihood?: number;
+    size?: number;
+    // `a` (Alpine) and `ha` (High Alpine), each keyed by the compass directions that are affected. The values are always 0
+    aspects?: Record<string, Record<string, unknown>>;
+}
+export interface RawForecast {
+    regionId: number;
+    created: string;
+    validPeriod?: string | null;
+    altitudeDanger: RawBand[];
+    avalancheDangers?: RawProblem[];
+    importantInformation?: string | null;
+    confidenceLevel?: string | null;
+    confidenceReasons?: string[];
+    additionalInformation?: Array<{ title?: string; content?: string | null }>;
+}
+// The version of the `<avalanche>` detail element, which cloudtak-plugin-avalanche reads. Raise it when an attribute
+// changes meaning or goes away, so that an older plugin says it cannot read the element instead of showing something
+// wrong. Adding an attribute does not need a new version.
+export const AVALANCHE_ELEMENT_VERSION = '1';
+// Longest text sent for one field, in characters. A forecast's text is a few hundred words, and a CoT goes to every
+// device, so a forecaster pasting a long report does not make the element large
+const MAX_TEXT = 4000;
+// The names the website gives the three elevation bands, from the highest down. The API does not name them
+const BAND_NAMES = ['High Alpine', 'Alpine', 'Sub Alpine'];
+const ASPECT_ORDER = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
+type ElementAttributes = Record<string, string | number | boolean>;
+type ElementText = { _attributes?: ElementAttributes; _text?: string };
+export interface AvalancheElement {
+    _attributes: ElementAttributes;
+    summary?: ElementText;
+    band?: Array<{ _attributes: ElementAttributes }>;
+    problem?: ElementText[];
+    reason?: ElementText[];
+    info?: ElementText[];
+}
+// The text of the HTML the forecasters write in, with a line break where a paragraph or a break was. Markup never reaches
+// the CoT: a region writes plain text and another writes HTML, and the Avalanche tab must not render either as markup
+const BLOCK_TAGS = new Set(['p', 'li', 'ul', 'ol', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'tr']);
+export function plainText(html: string | null | undefined): string {
+    if (!html) return '';
+    let out = '';
+    // The content of a script or a style is code and not text
+    let code = 0;
+    const parser = new Parser({
+        onopentag(name) {
+            if (name === 'script' || name === 'style') code++;
+            else if (name === 'br') out += '\n';
+        },
+        ontext(text) {
+            if (!code) out += text;
+        },
+        onclosetag(name) {
+            if (name === 'script' || name === 'style') code--;
+            else if (BLOCK_TAGS.has(name)) out += '\n';
+        }
+    }, { decodeEntities: true });
+    parser.write(html);
+    parser.end();
+    const text = out
+        .replace(/\u00a0/g, ' ')
+        .replace(/[ \t]+/g, ' ')
+        .replace(/ ?\n ?/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    return text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT - 1).trimEnd()}…` : text;
+}
+// The elevation bands from the highest down, with the limits the website shows. The API gives the lowest band the limit
+// it lies BELOW as its `altitudeFrom` (the website's "Sub Alpine, below 1500 metres" is `altitudeFrom: 1500`), the highest
+// band the limit it lies above, and the one between both
+export function elevationBands(bands: RawBand[]): Array<{ _attributes: ElementAttributes }> {
+    return bands.map((band, i) => {
+        const lowest = i > 0 && i === bands.length - 1 && band.altitudeTo === undefined;
+        const attributes: ElementAttributes = { rating: band.rating };
+        if (bands.length === BAND_NAMES.length) attributes.name = BAND_NAMES[i];
+        if (lowest) {
+            if (band.altitudeFrom !== undefined) attributes.max = band.altitudeFrom;
+        } else {
+            if (band.altitudeFrom !== undefined) attributes.min = band.altitudeFrom;
+            if (band.altitudeTo !== undefined) attributes.max = band.altitudeTo;
+        }
+        const description = plainText(band.description).replace(/\s*\n\s*/g, ' ');
+        if (description) attributes.description = description;
+        return { _attributes: attributes };
+    });
+}
+function aspectList(aspects: Record<string, unknown> | undefined): string | undefined {
+    if (!aspects) return undefined;
+    const present = ASPECT_ORDER.filter(name => name in aspects);
+    return present.length ? present.join(',') : undefined;
+}
+// The forecast of a region as a CoT detail element, in the shape CloudTAK carries a detail element in as
+// `properties.extensions` (`_attributes` are the XML attributes, `_text` the text, a repeated child is a list). The remarks
+// hold the summary for a person to read, this is for the Avalanche tab of CloudTAK to draw. ATAK ignores a detail element
+// it does not know. Times are UTC, as the tab shows them in the time zone of the device.
+export function buildAvalancheElement(opts: {
+    forecast: RawForecast;
+    regionId: number;
+    region: string;
+    level: number;
+    issued: string;
+    expires?: string;
+    expired: boolean;
+    validHours: number;
+    url: string;
+}): AvalancheElement {
+    const { forecast } = opts;
+    const attributes: ElementAttributes = {
+        version: AVALANCHE_ELEMENT_VERSION,
+        regionId: opts.regionId,
+        region: opts.region,
+        level: opts.level,
+        issued: opts.issued,
+        expired: opts.expired,
+        validHours: opts.validHours,
+        url: opts.url
+    };
+    if (opts.expires) attributes.expires = opts.expires;
+    if (forecast.confidenceLevel) attributes.confidence = forecast.confidenceLevel;
+    const element: AvalancheElement = { _attributes: attributes };
+    const summary = plainText(forecast.importantInformation);
+    if (summary) element.summary = { _text: summary };
+    if (forecast.altitudeDanger?.length) element.band = elevationBands(forecast.altitudeDanger);
+    const problems = [...(forecast.avalancheDangers ?? [])]
+        .sort((a, b) => (a.priority_level ?? 99) - (b.priority_level ?? 99))
+        .map((p): ElementText => {
+            const a: ElementAttributes = { allDay: p.time?.isAllDay === true };
+            if (p.priority) a.priority = p.priority;
+            if (p.character?.title) a.character = p.character.title;
+            if (p.trend) a.trend = p.trend;
+            if (p.likelihood !== undefined) a.likelihood = p.likelihood;
+            if (p.size !== undefined) a.size = p.size;
+            if (p.time?.isAllDay !== true && p.time?.start && p.time.end) {
+                a.start = p.time.start.slice(0, 5);
+                a.end = p.time.end.slice(0, 5);
+            }
+            const high = aspectList(p.aspects?.ha);
+            const alpine = aspectList(p.aspects?.a);
+            if (high) a.aspectsHighAlpine = high;
+            if (alpine) a.aspectsAlpine = alpine;
+            const text = plainText(p.description);
+            return text ? { _attributes: a, _text: text } : { _attributes: a };
+        });
+    if (problems.length) element.problem = problems;
+    const reasons = (forecast.confidenceReasons ?? []).map(r => plainText(r)).filter(Boolean);
+    if (reasons.length) element.reason = reasons.map(r => ({ _text: r }));
+    const info = (forecast.additionalInformation ?? [])
+        .map(i => ({ title: i.title, text: plainText(i.content) }))
+        .filter((i): i is { title: string; text: string } => !!i.title && !!i.text);
+    if (info.length) element.info = info.map(i => ({ _attributes: { title: i.title }, _text: i.text }));
+    return element;
+}
+// How long a forecast is valid for, from the `validPeriod` the API gives (`24hrs`, `48hrs` or `72hrs`). A forecast with none, or
+// one that is not a number of hours, is valid for 24 hours, as it has always been treated
+export function validHoursOf(validPeriod: string | null | undefined): number {
+    const match = /^\s*(\d{1,3})\s*hrs?\s*$/i.exec(validPeriod ?? '');
+    const hours = match ? Number(match[1]) : 0;
+    return hours > 0 ? hours : 24;
+}
 interface RegionInfo {
     id: number;
     title: string;
@@ -193,6 +367,8 @@ interface AvalancheData {
     start: string;
     expires: string;
     url: string;
+    validHours: number;
+    forecast: RawForecast;
 }
 
 interface RegionFeature {
@@ -229,8 +405,10 @@ export function buildRegionFeatures(opts: {
     polygonCoordinates: number[][][] | null;
     centerCoords: [number, number];
     baseProperties: Record<string, unknown>;
+    // Detail elements for the icon point, which is the one that can be selected. The invisible polygon marker has none
+    extensions?: Record<string, unknown>;
 }): RegionFeature[] {
-    const { regionId, level, color, url, polygonCoordinates, centerCoords, baseProperties } = opts;
+    const { regionId, level, color, url, polygonCoordinates, centerCoords, baseProperties, extensions } = opts;
 
     // Emitted as <marti archive="false"> so TAK Server does not archive these
     // periodically refreshed forecasts (needs node-cot >= 14.57.1)
@@ -270,6 +448,7 @@ export function buildRegionFeatures(opts: {
             ...baseProperties,
             ...common,
             icon: AVALANCHE_ICONS[level] || AVALANCHE_ICONS[0],
+            ...(extensions ? { extensions } : {}),
             links: [{
                 uid: `avalanche-${regionId}-center`,
                 relation: 'r-u',
@@ -372,13 +551,7 @@ export default class Task extends ETL {
             }
 
             const data = await response.json() as {
-                forecasts: {
-                    regionId: number;
-                    altitudeDanger: { rating: number; description: string }[];
-                    created: string;
-                    validPeriod: string;
-                    importantInformation: string;
-                }[];
+                forecasts: RawForecast[];
             };
             
             if (!data.forecasts || data.forecasts.length === 0) {
@@ -404,7 +577,7 @@ export default class Task extends ETL {
                 for (const altitude of forecast.altitudeDanger) {
                     if (altitude.rating > maxRating && altitude.rating > 0) {
                         maxRating = altitude.rating;
-                        ratingDescription = altitude.description;
+                        ratingDescription = altitude.description ?? ratingDescription;
                     }
                 }
             }
@@ -414,7 +587,7 @@ export default class Task extends ETL {
                 const insufficientSnow = forecast.altitudeDanger?.find(a => a.rating === -2);
                 if (insufficientSnow) {
                     maxRating = 0;
-                    ratingDescription = insufficientSnow.description;
+                    ratingDescription = insufficientSnow.description ?? ratingDescription;
                 }
             }
 
@@ -424,7 +597,7 @@ export default class Task extends ETL {
             // (validity end) is anchored on `created`, matching the source
             // website's own "Valid until" display.
             const created = parseNZNaiveDateTime(forecast.created);
-            const validHours = forecast.validPeriod === '48hrs' ? 48 : 24;
+            const validHours = validHoursOf(forecast.validPeriod);
             const expires = new Date(created.getTime() + validHours * 60 * 60 * 1000);
 
             // Use important information if available, otherwise fall back to rating description
@@ -439,7 +612,9 @@ export default class Task extends ETL {
                 description,
                 start: created.toISOString(),
                 expires: expires.toISOString(),
-                url: `https://www.avalanche.net.nz/region/${regionId}`
+                url: `https://www.avalanche.net.nz/region/${regionId}`,
+                validHours,
+                forecast
             };
 
         } catch (error) {
@@ -666,7 +841,20 @@ export default class Task extends ETL {
                     url: data.url,
                     polygonCoordinates,
                     centerCoords,
-                    baseProperties
+                    baseProperties,
+                    extensions: {
+                        avalanche: buildAvalancheElement({
+                            forecast: data.forecast,
+                            regionId,
+                            region: regionInfo.title,
+                            level: data.level,
+                            issued: issuedUTC,
+                            expires: expiresUTC,
+                            expired,
+                            validHours: data.validHours,
+                            url: data.url
+                        })
+                    }
                 }));
                 console.log(`Added avalanche data for ${regionInfo.title} (Level ${data.level}) with ${polygonCoordinates ? 'polygon' : 'point only'}`);
             }

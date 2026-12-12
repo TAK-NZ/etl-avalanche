@@ -22,6 +22,9 @@
 - Region 13: Nelson Lakes
 - Region 15: Aspiring
 
+## The forecast in CloudTAK
+Each region's icon point also carries the whole forecast as a structured `<avalanche>` detail element: the danger of each elevation band with its limits, the avalanche problems with the aspects they affect, the confidence and its reasons, and the conditions the forecasters describe, all as plain text. The Avalanche tab of [cloudtak-plugin-avalanche](https://github.com/TAK-NZ/cloudtak-plugin-avalanche) draws it. It needs the TAK-NZ fork of CloudTAK, which carries the element. ATAK ignores it, and the remarks hold the summary as before. The invisible polygon marker does not carry it. The element is described in the README of the plugin.
+
 ## Example Data
 
 ![Avalanche Risk Data](docs/etl-avalanche.png)

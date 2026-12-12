@@ -1,0 +1,123 @@
+{
+  "id": 29838,
+  "lastEdited": "2026-11-30 15:01:06",
+  "created": "2026-11-30 14:42:59",
+  "validPeriod": "24hrs",
+  "regionId": 1,
+  "altitudeDanger": [
+    {
+      "rating": 2,
+      "description": "Heightened avalanche conditions on specific terrain features. Evaluate snow and terrain carefully; identify features of concern.",
+      "altitudeFrom": 2300
+    },
+    {
+      "rating": 1,
+      "description": "Generally safe avalanche conditions. Watch for unstable snow on isolated terrain features.",
+      "altitudeTo": 2300,
+      "altitudeFrom": 1800
+    },
+    {
+      "rating": -2,
+      "description": "Insufficient snow.",
+      "altitudeFrom": 1800
+    }
+  ],
+  "avalancheDangers": [
+    {
+      "priority": "Primary",
+      "priority_level": 1,
+      "description": "<p>Loose, wet avalanche activity is possible. Rain will break down the surface structure, increasing the chance of loose, wet avalanche activity over the next 24 hours. High-angle slopes of any aspect will be vulnerable to this type of avalanche. Rollerballs clearly indicate that the surface snow has become weak and reactive to triggering. Lowering freezing levels will help with stability later tomorrow.&nbsp;</p>",
+      "time": {
+        "start": "00:00:00",
+        "end": "00:00:00",
+        "isAllDay": false
+      },
+      "trend": "Increasing",
+      "character": {
+        "title": "Loose Wet",
+        "iconUrl": "/assets/265355727f/loosewet.jpg"
+      },
+      "likelihood": 2,
+      "size": 1.5,
+      "aspects": {
+        "a": {
+          "e": 0,
+          "se": 0,
+          "s": 0,
+          "sw": 0,
+          "w": 0,
+          "nw": 0,
+          "n": 0,
+          "ne": 0
+        },
+        "ha": {
+          "e": 0,
+          "se": 0,
+          "s": 0,
+          "sw": 0,
+          "w": 0,
+          "nw": 0,
+          "n": 0,
+          "ne": 0
+        }
+      }
+    },
+    {
+      "priority": "Secondary",
+      "priority_level": 2,
+      "description": "<p>Wind slabs may form above 2300 metres elevation. Wind slab deposits will be low-volume and form on east and south aspects. Terrain features such as rocky outcrops and cliff bands will act as catchments. This type of terrain feature will concentrate the loading of any loose new snow. Lack of mass and snowpack temperatures will limit the reactive nature of any slabs that may form. Winds will become gale-force, so any new snow may be lost to sublimation.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>",
+      "time": {
+        "start": "00:00:00",
+        "end": "00:00:00",
+        "isAllDay": true
+      },
+      "trend": "Increasing",
+      "character": {
+        "title": "Wind Slab",
+        "iconUrl": "/assets/DangerCharacter/windslab.jpg"
+      },
+      "likelihood": 1,
+      "size": 1.5,
+      "aspects": {
+        "ha": {
+          "ne": 0,
+          "s": 0,
+          "e": 0,
+          "se": 0
+        }
+      }
+    }
+  ],
+  "importantInformation": "<p class=\"MsoNormal\" style=\"mso-margin-top-alt: auto; mso-margin-bottom-alt: auto;\">Loose, wet avalanche activity is possible as rain develops and weakens the surface. Weather deteriorates over the next 24 hours. Winds become gale force, with rain and possible snowfall. Gale winds and poor visibility will make managing hazards challenging. Recommend delaying any alpine travel until conditions improve. This is a fast-moving system; weather is expected to improve Wednesday.<span style=\"font-family: &#039;Times New Roman&#039;,serif; mso-fareast-font-family: &#039;Times New Roman&#039;; mso-font-kerning: 0pt; mso-ligatures: none; mso-fareast-language: EN-NZ;\"></span></p>",
+  "confidenceLevel": "Low",
+  "confidenceReasons": [
+    "We are uncertain due to a limited number of field observations.",
+    "We are uncertain about forecast precipitation amounts.",
+    "We are uncertain about forecast snowfall amounts."
+  ],
+  "additionalInformation": [
+    {
+      "title": "Recent Avalanche Activity",
+      "content": "<p>There have been no reports or observations of avalanche activity in the past 24 hours.&nbsp;</p>",
+      "icon": "/resources/themes/default/images/additional-info-recent.jpg",
+      "forecastImages": []
+    },
+    {
+      "title": "Current Snowpack Conditions",
+      "content": "<p>Another night without any refreezing of the surface snow below 2300 metres. There is a chance of a refreeze above 2300 metres elevation, possibly higher. The minimum temperatures at 2000 metres did not go lower than 3C degrees. No precipitation was recorded at 2000 metres at Turoa or Whakapapa. Below 2300 metres in elevation, waterfalls are open and are free-flowing. At lower elevations, the snowpack continues to erode, leading to rising snow lines, which is typical for spring. Spring hazards exist. Waterfall holes and flowing water beneath unstable snow in gullies. Waterfall holes are especially dangerous during spring and are predominantly found in lower-elevation gullies. Ice falls are also possible. Ice falls are unpredictable and more likely to occur during the warmest part of the day or rapid warming events. Glide cracks are present, often below breakovers, and can be difficult to see during rapid descents. Snow cover is retreating, with very little snow in the north, but you can still find lines in the southwest. The southern areas of Ruapehu currently have the best snow cover. Because of their aspects, isolated start zones below 2300 metres, such as Clays Leap and Slider, are holding snow. The threshold is around 2100 metres elevation.&nbsp;</p>",
+      "icon": "/resources/themes/default/images/additional-info-snowpack.jpg",
+      "forecastImages": []
+    },
+    {
+      "title": "Mountain Weather",
+      "content": "<p>Tuesday the 1st of December will have a few showers, turning to heavy rain for a time in the morning. The winds will be a severe gale northwesterly, tending westerly and easing Tuesday morning. The freezing level starts out above 3000 metres, lowering to 1600 metres over the next 24 hours. A high sits over the North Island, while a front moves northwards over the South Island today, preceded by a strong, moist north-westerly flow. Tomorrow, the front moves across the North Island, followed by an unsettled west to southwest flow.</p>\n",
+      "icon": "/resources/themes/default/images/additional-info-weather.jpg"
+    },
+    {
+      "title": "Sliding Danger",
+      "content": "<p>Weather effects can rapidly change surface snow hardness. Rain-saturated snowpacks can refreeze overnight, creating a slick, dangerous surface crust. Under favourable conditions, rime can form during precipitation events, creating an icy, treacherous surface. On clear, fine days at sunset, refreezing can occur quickly and catch people out. A loss of footing can lead to an uncontrolled slide, and numerous impact hazards exist, including exposed rocks and cliff bands. It is recommended to carry an ice axe and crampons when venturing into the backcountry. Strong alpine skills are essential for navigating slick surfaces, as a sliding accident can have severe consequences.</p>",
+      "icon": "/resources/themes/default/images/additional-info-sliding.jpg"
+    }
+  ],
+  "metserviceForecastLink": "http://bit.ly/2rH8FvV"
+}

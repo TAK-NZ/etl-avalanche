@@ -1,0 +1,54 @@
+{
+  "id": 29848,
+  "lastEdited": "2026-12-01 15:00:51",
+  "created": "2026-12-01 14:46:17",
+  "validPeriod": "24hrs",
+  "regionId": 1,
+  "altitudeDanger": [
+    {
+      "rating": -3,
+      "description": "Insufficient information the forecasting centre is currently closed.",
+      "altitudeFrom": 2300
+    },
+    {
+      "rating": -3,
+      "description": "Insufficient information the forecasting centre is currently closed.",
+      "altitudeTo": 2300,
+      "altitudeFrom": 1800
+    },
+    {
+      "rating": -3,
+      "description": "Insufficient information the forecasting centre is currently closed.",
+      "altitudeFrom": 1800
+    }
+  ],
+  "avalancheDangers": [],
+  "importantInformation": "<p><span>Avalanche forecasting for the Tongariro region has ended for the 2026 season. Although avalanche forecasting has concluded, practising general avalanche safety and awareness is essential for anyone venturing into the backcountry. </span><span>&nbsp;</span></p>\n<p><span>Thank you for supporting the NZ Avalanche Advisory!</span></p>",
+  "confidenceLevel": null,
+  "confidenceReasons": [],
+  "additionalInformation": [
+    {
+      "title": "Recent Avalanche Activity",
+      "content": null,
+      "icon": "/resources/themes/default/images/additional-info-recent.jpg",
+      "forecastImages": []
+    },
+    {
+      "title": "Current Snowpack Conditions",
+      "content": null,
+      "icon": "/resources/themes/default/images/additional-info-snowpack.jpg",
+      "forecastImages": []
+    },
+    {
+      "title": "Mountain Weather",
+      "content": null,
+      "icon": "/resources/themes/default/images/additional-info-weather.jpg"
+    },
+    {
+      "title": "Sliding Danger",
+      "content": null,
+      "icon": "/resources/themes/default/images/additional-info-sliding.jpg"
+    }
+  ],
+  "metserviceForecastLink": "http://bit.ly/2rH8FvV"
+}
