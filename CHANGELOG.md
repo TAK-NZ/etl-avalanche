@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.1]
+### Fixed
+- Add the `<avalanche>` detail element to the polygon marker (`avalanche-<id>`) of a region as well as to its icon point. The element was on the icon point only, so the Avalanche tab of [cloudtak-plugin-avalanche](https://github.com/TAK-NZ/cloudtak-plugin-avalanche) showed when the small icon was selected but not when the polygon was, which is the larger target on the map and showed only Details and Debug. The polygon is still invisible as a marker and unchanged otherwise. It carries a second copy of the element (1 to 6 KB per region), and ATAK ignores it. A polygon gets the tab on the next run, which replaces the markers
+### Dependencies
+- Update transitive dependencies within their ranges (`npm update`). `npm audit` reports 0 vulnerabilities
+### Tests
+- The test that the polygon has no element now checks that both features carry it
 ## [1.4.0]
 ### Added
 - Add the forecast to the icon point of each region as a structured `<avalanche version="1">` detail element, submitted as `properties.extensions.avalanche`. It holds the region and the times (issued, expires, whether it has expired, how many hours it is valid for), the confidence and its reasons, the forecasters' summary, the three elevation bands with their rating, limits in metres and description, each avalanche problem (priority, type, trend, likelihood, size, time of day, the aspects it affects at High Alpine and Alpine, and the forecasters' text) and the sections of the conditions (recent activity, snowpack, mountain weather, sliding danger). Until now the task read all of it from the API and sent only the highest rating and the summary. It is meant for the Avalanche tab of the CloudTAK plugin [cloudtak-plugin-avalanche](https://github.com/TAK-NZ/cloudtak-plugin-avalanche), and the remarks stay as they are for ATAK and iTAK. ATAK ignores a detail element it does not know. The element is 1 to 6 KB per region
