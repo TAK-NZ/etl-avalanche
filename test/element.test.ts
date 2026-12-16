@@ -174,7 +174,7 @@ test('the element is plain JSON of a size the CoT can carry', () => {
     assert.ok(JSON.stringify(element).length < 16 * 1024, `${JSON.stringify(element).length} bytes`);
 });
 
-test('only the icon point carries the element, not the invisible polygon marker', () => {
+test('the polygon marker and the icon point both carry the element, since either can be selected', () => {
     const features = buildRegionFeatures({
         regionId: 7,
         level: 4,
@@ -187,8 +187,9 @@ test('only the icon point carries the element, not the invisible polygon marker'
     });
     const polygon = features.find(f => f.id === 'avalanche-7')!;
     const point = features.find(f => f.id === 'avalanche-7-center')!;
-    assert.equal('extensions' in polygon.properties, false);
-    assert.equal((point.properties.extensions as { avalanche: { _attributes: { version: string } } }).avalanche._attributes.version, AVALANCHE_ELEMENT_VERSION);
+    for (const feature of [polygon, point]) {
+        assert.equal((feature.properties.extensions as { avalanche: { _attributes: { version: string } } }).avalanche._attributes.version, AVALANCHE_ELEMENT_VERSION, feature.id);
+    }
 });
 
 test('a region without a polygon has the element on its only point', () => {

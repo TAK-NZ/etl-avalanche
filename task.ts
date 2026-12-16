@@ -395,6 +395,10 @@ interface RegionFeature {
  * Icon point (`avalanche-<id>-center`): carries the danger level icon, since
  * the polygon marker cannot.
  *
+ * Both carry the detail `extensions`, because either can be selected on the
+ * map and the Avalanche tab of the CloudTAK plugin only shows for a marker
+ * that has them.
+ *
  * Without a polygon, only the icon point is returned.
  */
 export function buildRegionFeatures(opts: {
@@ -405,7 +409,7 @@ export function buildRegionFeatures(opts: {
     polygonCoordinates: number[][][] | null;
     centerCoords: [number, number];
     baseProperties: Record<string, unknown>;
-    // Detail elements for the icon point, which is the one that can be selected. The invisible polygon marker has none
+    // Detail elements for both features, since either can be selected: the polygon is the larger target on the map
     extensions?: Record<string, unknown>;
 }): RegionFeature[] {
     const { regionId, level, color, url, polygonCoordinates, centerCoords, baseProperties, extensions } = opts;
@@ -430,7 +434,8 @@ export function buildRegionFeatures(opts: {
                 'stroke-width': 2,
                 'stroke-style': 'solid',
                 'fill-opacity': 0.4,
-                fill: color
+                fill: color,
+                ...(extensions ? { extensions } : {})
             },
             // Lon/lat only: a 0 altitude would be sent as an absolute 0 m HAE
             // vertex, whereas ATAK clamps vertices without altitude to terrain
