@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2]
+### Changed
+- Update `@tak-ps/node-cot` to 14.69.0 (a direct dependency, raised from `^14.65.0`; `@tak-ps/etl` resolves the same version)
+- Update `@tak-ps/etl` to 11.6.0, `tsx` to 4.23.18 and `typescript-eslint` to 8.79.0, and raise the ranges in `package.json` to match. `typescript` stays on 6.0.3, as `typescript-eslint` still requires below 6.1.0 (7.1.2 is available)
+- Update the Lambda base image to `public.ecr.aws/lambda/nodejs:26` and the Node.js version of the lint and deploy workflows to 26
+### Dependencies
+- Update transitive dependencies within their ranges (`npm update`). `npm audit` and `npm audit --production` report 0 vulnerabilities
 All notable changes to this project will be documented in this file.
 
 ## [1.4.1]
