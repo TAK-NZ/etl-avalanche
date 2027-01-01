@@ -7,8 +7,10 @@ All notable changes to this project will be documented in this file.
 - Update `@tak-ps/node-cot` to 14.69.0 (a direct dependency, raised from `^14.65.0`; `@tak-ps/etl` resolves the same version)
 - Update `@tak-ps/etl` to 11.6.0, `tsx` to 4.23.18 and `typescript-eslint` to 8.79.0, and raise the ranges in `package.json` to match. `typescript` stays on 6.0.3, as `typescript-eslint` still requires below 6.1.0 (7.1.2 is available)
 - Update the Lambda base image to `public.ecr.aws/lambda/nodejs:26` and the Node.js version of the lint and deploy workflows to 26
+- Update the licence notice in the README
 ### Dependencies
 - Update transitive dependencies within their ranges (`npm update`). `npm audit` and `npm audit --production` report 0 vulnerabilities
+- Update `@tak-ps/node-cot` to 14.72.0 and the other dependencies within their ranges. `npm audit` reports 0 vulnerabilities
 ## [1.4.1]
 ### Fixed
 - Add the `<avalanche>` detail element to the polygon marker (`avalanche-<id>`) of a region as well as to its icon point. The element was on the icon point only, so the Avalanche tab of [cloudtak-plugin-avalanche](https://github.com/TAK-NZ/cloudtak-plugin-avalanche) showed when the small icon was selected but not when the polygon was, which is the larger target on the map and showed only Details and Debug. The polygon is still invisible as a marker and unchanged otherwise. It carries a second copy of the element (1 to 6 KB per region), and ATAK ignores it. A polygon gets the tab on the next run, which replaces the markers
